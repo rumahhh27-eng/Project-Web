@@ -31,15 +31,26 @@ Route::get('/admin/login', function () {
     return view('admin.login');
 });
 
+
+
 // proses login admin
 Route::post('/admin/login', function (Request $request) {
     // akun admin (hardcode)
-    if ($request->username === 'admin' && $request->password === 'admin123') {
-        session(['admin' => true]);
-        return redirect('/admin/dashboard');
-    }
+    // Akun admin (hardcode)
+if ($request->username === 'admin' && $request->password === 'admin123') {
+    session(['admin' => true]);
+    return redirect('/admin/dashboard');
+} 
+// Perbaikan: gunakan 'else if' atau 'elseif', bukan 'if else'
+elseif ($request->username === 'member' && $request->password === 'member123') {
+    session(['member' => true]);
+    return redirect('/member/dashboard');
+}
+// Tambahkan pesan error jika login gagal
+else {
+    return back()->with('error', 'Username atau password salah!');
+}
 
-    return back()->with('error', 'Username atau Password salah');
 });
 
 // dashboard admin (protected)
@@ -73,20 +84,7 @@ Route::get('/admin/fasilitas', function () {
 // ================= MEMBER ROUTES =================
 
 // tampilkan form login member
-Route::get('/member/login', function () {
-    return view('member.login');
-});
 
-// proses login member
-Route::post('/member/login', function (Request $request) {
-    // akun member (hardcode)
-    if ($request->username === 'member' && $request->password === 'member123') {
-        session(['member' => true]);
-        return redirect('/member/dashboard');
-    }
-
-    return back()->with('error', 'Username atau Password salah');
-});
 
 // dashboard member (protected)
 Route::get('/member/dashboard', function () {
@@ -99,7 +97,7 @@ Route::get('/member/dashboard', function () {
 // logout member
 Route::get('/member/logout', function () {
     session()->forget('member');
-    return redirect('/member/login');
+    return redirect('/admin/login');
 });
 // Lihat Program (member)
 Route::get('/member/program', function () {
